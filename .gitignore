@@ -1,0 +1,12 @@
+.godot/
+build/
+*.keystore
+*.apk
+*.apk.idsig
+*.aab
+*.jks
+local.properties
+export_credentials.cfg
+.gradle/
+.idea/
+.DS_Store
