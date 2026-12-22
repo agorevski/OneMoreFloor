@@ -102,7 +102,7 @@ func toggle(setting: String) -> void:
 
 
 func theme_unlocked(index: int) -> bool:
-	return index >= 0 and index < Difficulty.THEMES.size() and index < Difficulty.budget(data.stats.highest)
+	return index >= 0 and index < Difficulty.THEMES.size() and data.stats.highest > index * Difficulty.FLOORS_PER_THEME
 
 
 func refresh_daily() -> void:

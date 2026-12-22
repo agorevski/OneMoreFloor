@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 		bursts.clear()
 		shake = 0.0
 		protected = false
-	var shield: bool = not game.tuning and game.progress.shield
+	var shield: bool = not game.tuning and (game.progress.shield or game.aegis)
 	if protected and not shield:
 		_burst(center, ICE, 12)
 		shake = 0.12

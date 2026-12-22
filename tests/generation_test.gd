@@ -25,13 +25,14 @@ func _run() -> void:
 	var config := Generator.generate(10)
 	_check(config == Generator.generate(10, 1), "Default seed")
 	_check(config.kind == "boss" and config.bonus, "Boss reward")
-	_check(Difficulty.theme(10) == "Abandoned Tower" and Difficulty.theme(11) == "Industrial Tower", "Theme crossover")
-	_check(Difficulty.theme(91) == "The Summit" and Difficulty.theme(999) == "The Summit", "Endless theme")
+	_check(Difficulty.theme(3) == "Abandoned Tower" and Difficulty.theme(4) == "Industrial Tower", "Theme crossover")
+	_check(Difficulty.theme(30) == "The Summit" and Difficulty.theme(31) == Difficulty.theme(1), "Theme loop")
+	_check(Difficulty.budget(31) > Difficulty.budget(30), "Difficulty does not reset")
 	_check(not Validator.jump_error(10, 73, false, false, 1.0).is_empty(), "Excessive rise")
 	_check(not Validator.jump_error(10, 18, true, true, 1.0).is_empty(), "Swept platform collision")
 	_check(Validator.jump_error(75, 50, false, false, 1.3).is_empty(), "Ordinary jump")
 	_check(not Validator.jump_error(75, 50, true, true, 1.3).is_empty(), "Opposed rotating extremes")
-	var hazard: Dictionary = config.steps[1]
+	var hazard: Dictionary = config.steps.filter(func(step): return step.mechanic == "boss")[0]
 	hazard.side *= -1
 	_check(not Validator.validate(config).is_empty(), "Approach edge blocked")
 	hazard.side *= -1
@@ -48,7 +49,22 @@ func _run() -> void:
 	config.window = 0.9
 	_check(not Validator.validate(config).is_empty(), "Timing too tight")
 	var visited := {}
-	for seed_value in range(73, 78):
+	var paths := {}
+	for layout in Templates.CATALOG:
+		var direction := signi(layout[3][0] - Templates.DOOR_X)
+		var path := []
+		for x in layout[3]:
+			path.append(direction * (x - Templates.DOOR_X))
+		for other in paths:
+			var separation := 0
+			for i in path.size():
+				separation = maxi(separation, absi(path[i] - other[i]))
+			_check(separation >= 20, "Near-duplicate routes: %s and %s" % [paths[other], layout[0]])
+		paths[path] = layout[0]
+	_check(paths.size() >= 55, "Too few distinct routes")
+	for seed_value in range(1, 51):
+		if visited.size() == Templates.CATALOG.size():
+			break
 		for n in range(1, 201):
 			var floor_data := Generator.generate(n, seed_value)
 			if visited.has(floor_data.id):

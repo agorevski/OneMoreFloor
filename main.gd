@@ -12,6 +12,8 @@ const Progress := preload("res://progression/progress.gd")
 const Menu := preload("res://progression/menu.gd")
 const AdManager := preload("res://ads/ad_manager.gd")
 const Sounds := preload("res://audio/sounds.gd")
+const Encounter := preload("res://core/encounter.gd")
+const Relics := preload("res://core/relics.gd")
 
 @export var tuning := false
 
@@ -36,6 +38,10 @@ var menu_button: Button
 var ads: AdManager
 var sounds: Sounds
 var magnet := 0.0
+var encounter: Encounter
+var relics: Relics
+var relic := ""
+var aegis := false
 var ui := CanvasLayer.new()
 var bar := ColorRect.new()
 var banner: Node2D
@@ -98,11 +104,20 @@ func _ready() -> void:
 		menu.progress = progress
 		menu.closed.connect(_close_menu)
 		ui.add_child(menu)
+		relics = Relics.new()
+		relics.chosen.connect(_equip)
+		ui.add_child(relics)
 		retry.position.y = 136
 	restart()
 
 
 func restart() -> void:
+	if relics and relics.visible:
+		relics.hide()
+		get_tree().paused = false
+		menu_button.show()
+	relic = ""
+	aegis = false
 	for level in floors.values():
 		remove_child(level)
 		level.queue_free()
@@ -157,7 +172,29 @@ func _stream_floors() -> void:
 		add_child(level)
 	floors[current_floor].process_mode = Node.PROCESS_MODE_INHERIT
 	floors[current_floor].show()
+	if not tuning:
+		var room: FloorScene = floors[current_floor]
+		encounter = Encounter.new()
+		room.add_child(encounter)
+		encounter.setup(self, room, current_floor)
+		room.locked = not encounter.can_exit()
+		_apply_relic()
 	player.z_index = 1
+
+
+func _apply_relic() -> void:
+	player.air_jump = relic == "Feather"
+	floors[current_floor].magnet = magnet + (20 if relic == "Lodestone" else 0)
+
+
+func _equip(choice: String) -> void:
+	relic = choice
+	aegis = relic == "Aegis"
+	_apply_relic()
+	menu_button.show()
+	controls.show()
+	get_tree().paused = false
+	_update_hud()
 
 
 func _on_exit(number: int) -> void:
@@ -170,8 +207,15 @@ func _on_exit(number: int) -> void:
 		progress.clear(number, score.perfect_floors > previous, score.points)
 		coins = progress.run_coins
 	floor_completed.emit(current_floor)
+	if not tuning:
+		encounter.queue_free()
 	current_floor += 1
 	_stream_floors()
+	if not tuning and number % Progress.Difficulty.FLOORS_PER_THEME == 0:
+		controls.hide()
+		menu_button.hide()
+		relics.offer()
+		get_tree().paused = true
 	_update_hud()
 
 
@@ -184,7 +228,10 @@ func _on_near_miss() -> void:
 
 func _on_coin(bonus := false) -> void:
 	coins += 1
+	var before := score.points
 	score.collect_coin(bonus)
+	if relic == "Lodestone":
+		score.points += score.points - before
 	if not tuning:
 		progress.pickup(bonus, score.points)
 		coins = progress.run_coins
@@ -214,7 +261,10 @@ func update_results() -> void:
 
 
 func _take_hit() -> void:
-	if not tuning and progress.shield:
+	if aegis:
+		aegis = false
+		_respawn()
+	elif not tuning and progress.shield:
 		progress.shield = false
 		_respawn()
 	else:
@@ -234,6 +284,7 @@ func revive(run_id := -1) -> bool:
 
 func _respawn() -> void:
 	ads.dismiss()
+	encounter.reset_after_hit()
 	controls.clear()
 	player.reset_at(floors[current_floor].to_global(FloorScene.ENTRY))
 	camera_target = player.position.y - 112
@@ -285,13 +336,24 @@ func _physics_process(delta: float) -> void:
 	player.position.x = clampf(player.position.x, 7, 353)
 	if player.velocity.x != 0:
 		hero.scale.x = signf(player.velocity.x)
-	camera_target = minf(camera_target, player.position.y - 60)
+	camera_target = minf(camera_target, player.position.y - 118)
 	var rate := 4.0 if not tuning and progress.data.settings["Reduce motion"] else 6.0
 	camera.position.y = lerpf(camera.position.y, camera_target, 1.0 - exp(-rate * delta))
 	if player.position.y > camera.position.y + 252:
 		_take_hit()
 		return
-	floors[current_floor].check_player(player)
+	var room: FloorScene = floors[current_floor]
+	if not tuning:
+		var hint := encounter.hint
+		encounter.tick(delta)
+		if player.dead:
+			return
+		if hint != encounter.hint:
+			banner.queue_redraw()
+		if room.locked and encounter.can_exit():
+			room.locked = false
+			sounds.unlock()
+	room.check_player(player)
 	if tuning:
 		if player.is_on_floor():
 			launch_y = player.position.y

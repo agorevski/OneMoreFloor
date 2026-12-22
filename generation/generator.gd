@@ -8,9 +8,18 @@ const Validator := preload("res://generation/validator.gd")
 static func generate(number: int, run_seed: int = 1) -> Dictionary:
 	number = maxi(1, number)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([run_seed, number])
-	var choices := DifficultyManager.eligible(number)
-	var start := rng.randi_range(0, choices.size() - 1)
+	# Replay only the current group so out-of-order generation needs no shared history.
+	var first := number - (number % DifficultyManager.BOSS_INTERVAL)
+	var used := []
+	var choices := []
+	var start := 0
+	for n in range(maxi(1, first), number + 1):
+		rng.seed = hash([run_seed, n])
+		choices = DifficultyManager.eligible(n)
+		for layout in used:
+			choices.erase(layout)
+		start = rng.randi_range(0, choices.size() - 1)
+		used.append(choices[start])
 	for offset in choices.size():
 		var layout: Array = choices[(start + offset) % choices.size()]
 		var result := _build(layout, number, rng)
@@ -31,7 +40,9 @@ static func _build(layout: Array, number: int, rng: RandomNumberGenerator) -> Di
 		var mechanic := "basic"
 		if slot >= 0 and slot < DifficultyManager.obstacle_count(number):
 			mechanic = DifficultyManager.mechanic(layout[1], slot, number, rng)
-		steps.append({"x": x, "width": layout[4], "mechanic": mechanic, "side": signi(x - previous)})
+		# Keep the gap narrow without squeezing an added edge hazard.
+		var width: int = 50 if layout[1] == "gap" and mechanic in ["basic", "gap"] else layout[4]
+		steps.append({"x": x, "width": width, "mechanic": mechanic, "side": signi(x - previous)})
 		previous = x
 	return {
 		"id": layout[0], "theme": DifficultyManager.theme(number),

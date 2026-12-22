@@ -31,6 +31,10 @@ func _on_death() -> void:
 	_play(death)
 
 
+func unlock() -> void:
+	_play(clear)
+
+
 func stop() -> void:
 	for voice in [jump, coin, clear, death]:
 		voice.stop()

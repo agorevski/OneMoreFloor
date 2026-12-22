@@ -10,43 +10,38 @@ godot --headless --fixed-fps 60 -s tests/generation_simulation.gd
 ## Results
 
 50 seeds × floors 1–200 = **10,000 floors**. Zero invalid configurations,
-zero rejected routes, 1,000 boss encounters and 4,984 mixed-mechanic floors.
-Each configuration matched a second generation with the same inputs. Difficulty
-tiers 1–14 each appeared 500 times; capped tier 15 appeared 3,000 times.
-Generation with validation took 582,144 µs total (58.21 µs/floor), excluding
-the replay, test assertions and scene creation. Host timing, not Android FPS.
+unreachable routes, immediate repeats or replay mismatches. All 61 layouts
+appeared, including 2,000 boss encounters; 9,850 floors mixed mechanics.
+Generation with validation took 120.27 µs/floor on the test host, excluding
+replay, test assertions and scene creation.
 
-| Type | Template usage |
-| --- | --- |
-| Basic | porch 244, foyer 278, alcove 276 |
-| Gap | well 235, notch 238, ravine 169 |
-| Spikes | thorns 180, jaw 179, fork 154, knife 603 |
-| Moving | lift 173, ferry 161, shuttle 139, zenith 640 |
-| Crumbling | shale 151, ruin 162, fault 144, aftershock 619 |
-| Laser | beacon 152, prism 148, refraction 135, flare 676 |
-| Conveyor | mill 167, foundry 154, loom 157 |
-| Wind | gust 156, sail 149, jetstream 227, cyclone 594 |
-| Rotating | pinion 177, orbit 197, escapement 676, flywheel 490 |
-| Boss | sentinel 194, warden 151, tempest 151, crown 504 |
-
-Separately, a scripted player climbed **37/37** representative layouts with
-live Godot collision bodies and obstacle clocks, using held jumps and digital
-steering at 60 Hz. The 10,000-floor sweep is analytical, not 10,000 live
-playthroughs. Obstacle tests, a 500-exit streaming run and startup also passed.
-No physical device tested.
+A scripted player climbed **61/61** layouts with live Godot collision bodies
+and obstacle clocks, using held jumps and digital steering at 60 Hz. This
+tests one generated example per layout, not every seed or separate encounter
+objective. The obstacle suite also passed. No physical device tested.
 
 ## Design and assumptions
 
 Replay with `generate(floor_number, run_seed)` on the same engine and catalog.
 A private RNG seeded by both inputs selects and mirrors a handcrafted route.
+To prevent repeats without storing history, generation replays selection
+since the latest boss and excludes already selected layouts. Every fifth
+floor draws from the boss pool and guarantees a bonus; other floors have
+a 20% bonus chance.
+
 Each row in `generation/templates.gd` inherits doors at (180, 0) and
 (180, −300), width 112, five −50 px rises and a coin 15 px above each
-intermediate center. Its tier sets the first eligible theme; sockets are
-ordered by priority. DifficultyManager allows recent layouts, reserves every
-tenth floor for a boss, and keeps the opening three floors basic. The socket
-budget rises from one to five. After floor 100 the Summit adds combinations
-and new templates; speed and safe windows cap at 1.3× and 1 s respectively.
-The bonus flag signals a guaranteed boss bonus or a 20% optional bonus.
+intermediate center. After normalizing mirror direction, every pair of
+routes differs by at least 20 px at one or more steps. Floor 1 has broad,
+safe landings. Subsequent floors use spans up to 70 px and narrower ledges
+(50 px on ordinary gap steps; at least 60 px for added hazards).
+
+Floor 2 introduces movement, floor 3 spikes, and floor 4 combinations.
+Socket order sets priority. The maximum number of occupied sockets increases
+to three on floor 8, four on 16 and five on 31. Speed and safe windows
+cap at 1.3× and 1 s respectively. Themes change every three floors and
+restart on floor 31. Minimum layout tiers use a separate difficulty budget
+that rises every three floors and stays at tier 15 from floor 43 onward.
 
 The validator checks six consecutive center-to-center jumps, including the
 exit. It integrates the player's held jump at 60 Hz, allowing for opposing

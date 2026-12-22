@@ -18,6 +18,7 @@ var magnet := 0.0
 var platforms: Array[Ledge] = []
 var spikes: Array[Vector2] = []
 var cleared := false
+var locked := false
 var has_bonus := false
 var _near_misses := {}
 
@@ -71,7 +72,8 @@ func check_player(player: CharacterBody2D) -> void:
 			ledge.has_coin = false
 			ledge.queue_redraw()
 			coin_collected.emit()
-	if player.is_on_floor() and absf(feet.y - EXIT.y) < 1 and absf(feet.x - EXIT.x) < 20:
+	# Count contact with the portal frame, not just the player's center.
+	if not locked and player.is_on_floor() and absf(feet.y - EXIT.y) < 1 and absf(feet.x - EXIT.x) < 27:
 		cleared = true
 		has_bonus = false
 		for ledge in platforms:

@@ -46,7 +46,7 @@ func _run() -> void:
 		boss.coin_collected.emit()
 	boss.exited.emit()
 	_check(game.score.points == before + 390 and game.score.perfect_floors == 1, "Bonus cannot replace a missed coin")
-	_check(game.hud.text.contains("Industrial Tower") and not game.hud.text.contains("BOSS"), "Theme transition")
+	_check(game.hud.text.contains("Frozen Tower") and not game.hud.text.contains("BOSS"), "Theme transition")
 	for number in range(11, 21):
 		var level = game.floors[number]
 		for step in level.config.steps:

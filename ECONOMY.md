@@ -1,6 +1,6 @@
 # Economy and progression
 
-The game starts in play. MENU pauses the tower. Heroes and Upgrades apply on the next run; Settings apply on resume. Records shows achievements, daily progress, lifetime statistics and unlocked themes. Themes unlock automatically at floors 1, 11, …, 91, derived from the highest floor **entered**. A death counts even if later revived.
+The game starts in play. Pause opens the menu. Heroes and Upgrades apply on the next run; Settings apply on resume. Records shows achievements, daily progress, lifetime statistics and unlocked themes. Themes unlock automatically at floors 1, 4, …, 28, derived from the highest floor **entered**. A death counts even if later revived.
 
 ## Initial balance
 
@@ -15,7 +15,7 @@ All amounts are integer coins in `progression/economy.gd`. Score and combo do no
 | One-time shield | 160 | Survive one hazard or fall every run |
 | Astronaut / Wizard | 120 / 240 | Unlock and select; four other heroes free |
 
-With five pickups per floor, no optional pickups and no ads, the first ten clears yield 78 run coins, plus 45 for first clear, five perfect clears and first boss, plus 25 for the daily challenge. The 148 total covers Astronaut or multiple early upgrades, not both premium heroes. Later ten-floor blocks yield 78 before bonuses. Reaching floor 100 pays 100 once. Daily goals cycle through 3, 4 and 5 cumulative clears at UTC midnight, auto-paying once. This is a starting model, not measured retention. Offline time uses the device clock; rollback does not reopen an earlier day.
+With five pickups per floor, no optional pickups and no ads, the first ten clears yield 86 run coins (50 pickups, eight ordinary clears and two bosses), plus 45 for first clear, five perfect clears and first boss, plus 25 for the daily challenge. The 156 total covers Astronaut or multiple early upgrades, not both premium heroes. Later ten-floor blocks yield 86 before bonuses. Reaching floor 100 pays 100 once. Daily goals cycle through 3, 4 and 5 cumulative clears at UTC midnight, auto-paying once. This is a starting model, not measured retention. Offline time uses the device clock; rollback does not reopen an earlier day.
 
 ## Persistence and integration
 

@@ -40,14 +40,16 @@ func _run() -> void:
 	p.clear(1, true, 210)
 	_check(p.data.balance == 11 and p.data.stats.floors == 1, "First clear pays once")
 	p.clear(2, false, 410)
+	_check(not p.theme_unlocked(1), "Industrial not unlocked early")
 	p.clear(3, false, 510)
+	_check(p.theme_unlocked(1), "Industrial unlocked at floor four")
 	_check(p.data.balance == 40 and p.data.daily.claimed, "Three-floor daily")
 	_check(p.buy("Jump power") and p.data.balance == 15 and not p.buy("Jump power"), "Tiered prices")
 	for i in range(4, 10):
 		p.clear(i, true, 1000)
-	_check(not p.theme_unlocked(1), "Industrial not unlocked early")
+	_check(p.data.stats.bosses == 1, "First boss cleared on floor five")
 	p.clear(10, true, 1200)
-	_check(p.theme_unlocked(1) and p.data.stats.bosses == 1 and p.data.stats.highest == 11, "Boss milestone")
+	_check(p.theme_unlocked(3) and p.data.stats.bosses == 2 and p.data.stats.highest == 11, "Boss milestone")
 	_check(p.data.achievements["Perfect five"] and p.data.achievements["Boss breaker"], "Achievements")
 	p.end_run()
 	var initial: int = p.data.balance
@@ -99,7 +101,7 @@ func _run() -> void:
 	p.begin_run(0)
 	for number in range(1, 101):
 		p.clear(number, false, number * 100)
-	_check(p.theme_unlocked(9) and p.data.stats.bosses == 10, "All themes and boss cadence")
+	_check(p.theme_unlocked(9) and p.data.stats.bosses == 20, "All themes and boss cadence")
 	for i in 3:
 		_check(p.buy("Air control"), "Reach max upgrade")
 	initial = p.data.balance

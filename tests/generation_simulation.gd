@@ -21,6 +21,7 @@ func _initialize() -> void:
 	for n in range(1, 201):
 		eligible[n] = Difficulty.eligible(n).map(func(row): return row[0])
 	for seed_value in range(1, 51):
+		var previous := ""
 		for n in range(1, 201):
 			var start := Time.get_ticks_usec()
 			var data := Generator.generate(n, seed_value)
@@ -30,10 +31,16 @@ func _initialize() -> void:
 				unreachable += 1
 			elif data != Generator.generate(n, seed_value):
 				error = "seed mismatch"
-			elif data.difficulty != mini(15, ceili(n / 10.0)):
+			elif data.id == previous:
+				error = "immediate repeat"
+			elif data.theme != Difficulty.THEMES[floori((n - 1) / 3.0) % 10]:
+				error = "incorrect theme"
+			elif data.difficulty != mini(15, ceili(n / 3.0)):
 				error = "incorrect difficulty"
-			elif data.id not in eligible[n] or (data.kind == "boss") != (n % 10 == 0):
+			elif data.id not in eligible[n] or (data.kind == "boss") != (n % 5 == 0):
 				error = "ineligible layout"
+			elif n <= 3 and data.kind != ["basic", "moving", "spikes"][n - 1]:
+				error = "incorrect introduction"
 			else:
 				if n == 100:
 					variants[hash(data.steps)] = true
@@ -43,12 +50,17 @@ func _initialize() -> void:
 					if step.mechanic != "basic":
 						count += 1
 						combination = combination or step.mechanic != data.kind
-				if count > Difficulty.obstacle_count(n) or (combination and n <= 100):
+				if count > Difficulty.obstacle_count(n):
 					error = "over budget"
+				elif n in [2, 3] and (count != 1 or combination):
+					error = "missing introductory obstacle"
+				elif n >= 4 and not combination:
+					error = "missing mixed mechanics"
 				usage[data.id] += 1
 				tiers[data.difficulty] = tiers.get(data.difficulty, 0) + 1
 				bosses += int(data.kind == "boss")
 				mixed += int(combination)
+			previous = data.id
 			if not error.is_empty():
 				invalid += 1
 				if invalid <= 10:
@@ -57,4 +69,4 @@ func _initialize() -> void:
 	print("Tiers: ", tiers)
 	print("Usage: ", usage)
 	print("Generation only: %d us, %.2f us/floor" % [generated_usec, generated_usec / 10000.0])
-	quit(int(invalid > 0 or 0 in usage.values() or bosses != 1000 or mixed == 0 or variants.size() < 2))
+	quit(int(invalid > 0 or 0 in usage.values() or bosses != 2000 or mixed != 9850 or variants.size() < 2))

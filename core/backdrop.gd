@@ -7,29 +7,12 @@ const CLOUDS := preload("res://core/scenery/clouds.png")
 const KINGDOM := preload("res://core/scenery/kingdom.png")
 const GROVE := preload("res://core/scenery/grove.png")
 
-# Zenith, dusk, landscape tint, pennant trim and pixel crest.
-const TOWERS := {
-	"Abandoned Tower": ["151349", "f58986", "ffffff", "c798ba", [
-		"..###..", ".###...", "###....", "###....", "###...#", ".#####.", "..###.."]],
-	"Industrial Tower": ["181f39", "ec8c56", "ffc7a2", "976853", [
-		".....##", "....#..", "..#..#.", "..#....", "#.#..##", "#.#####", "#######"]],
-	"Neon Tower": ["1c1049", "e445b1", "f298ff", "765adb", [
-		"...#...", "..###..", ".##.##.", "##...##", ".##.##.", "..###..", "...#..."]],
-	"Frozen Tower": ["11295a", "79c8e6", "bbeaff", "608caf", [
-		"...#...", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "...#..."]],
-	"Haunted Tower": ["10132d", "5ea996", "97ffda", "578578", [
-		"..###..", ".#####.", "##.#.##", "##.#.##", "#######", "#######", "#.###.#"]],
-	"Sky Tower": ["294584", "f5b1aa", "fffafa", "878bb6", [
-		".......", "..###..", ".#####.", ".######", "#######", ".#####.", "......."]],
-	"Volcano Tower": ["301240", "f96238", "ff957d", "a55244", [
-		"...#...", "...##..", ".#.##..", ".#####.", "###.###", "##...##", ".##.##."]],
-	"Clockwork Tower": ["30203e", "ec9850", "ffce85", "ad7955", [
-		"..###..", ".#.#.#.", "#..#..#", "#..##.#", "#.....#", ".#...#.", "..###.."]],
-	"Space Tower": ["080c30", "8e59ca", "b0acff", "61599a", [
-		".......", "..###.#", ".#####.", ".#####.", "#####..", "..###..", "......."]],
-	"The Summit": ["341759", "f4b664", "ffdcaf", "b89164", [
-		"...#...", "#..#..#", "##.#.##", "#######", ".#####.", ".......", ".#####."]],
-}
+const Atlas := preload("res://core/scenery/atlas.gd")
+const SKIES := preload("res://core/scenery/skies.png")
+const HORIZONS := preload("res://core/scenery/horizons.png")
+const BORDERS := preload("res://core/scenery/borders.png")
+const TOWERS := Atlas.TOWERS
+const CREST := ["..###..", ".###...", "###....", "###....", "###...#", ".#####.", "..###.."]
 
 @onready var game = get_parent().get_parent()
 var tower := ""
@@ -73,11 +56,10 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if tower.is_empty():
 		return
-	var art: Array = TOWERS[tower]
-	var sky := Color(art[0])
-	var dusk := Color(art[1])
-	var tint := Color(art[2])
-	var trim := Color(art[3])
+	var art: Array = TOWERS.get(tower, TOWERS["Abandoned Tower"])
+	var slot: int = art[0]
+	var sky := Color(art[1])
+	var dusk := Color(art[2])
 	draw_rect(Rect2(0, 0, 360, 901), dusk)
 	for y in range(0, 360, 4):
 		var f := y / 360.0
@@ -85,16 +67,27 @@ func _draw() -> void:
 	for y in range(distant - STARS.get_height(), 270, STARS.get_height()):
 		var region := Rect2(0, 0, 360, mini(STARS.get_height(), 270 - y))
 		draw_texture_rect_region(STARS, Rect2(Vector2(0, y), region.size), region, Color(1, 1, 1, 0.8))
+	if slot >= 0:
+		_draw_layer(SKIES, slot, cloud_shift)
+		_draw_layer(HORIZONS, slot, castle_shift)
+		for y in range(near_wall - GROVE.get_height(), 901, GROVE.get_height()):
+			_draw_layer(BORDERS, slot, y)
+		return
 	draw_texture(MOON, Vector2.ZERO)
-	draw_texture(CLOUDS, Vector2(0, cloud_shift), tint)
-	draw_texture(KINGDOM, Vector2(0, castle_shift), tint)
-	# A tower-specific sigil on the pennant under the west spire.
+	draw_texture(CLOUDS, Vector2(0, cloud_shift))
+	draw_texture(KINGDOM, Vector2(0, castle_shift))
+	var trim := Color("c798ba")
 	var top := 266 + castle_shift
 	draw_rect(Rect2(37, top, 18, 21), Color("281d42"))
 	draw_rect(Rect2(36, top, 20, 2), trim)
 	for row in 7:
 		for col in 7:
-			if art[4][row][col] == "#":
+			if CREST[row][col] == "#":
 				draw_rect(Rect2(39 + col * 2, top + 4 + row * 2, 2, 2), trim)
 	for y in range(near_wall - GROVE.get_height(), 901, GROVE.get_height()):
 		draw_texture(GROVE, Vector2(0, y))
+
+
+func _draw_layer(texture: Texture2D, slot: int, y: int) -> void:
+	var source := Atlas.region(texture, slot)
+	draw_texture_rect_region(texture, Rect2(Vector2(0, y), source.size), source)

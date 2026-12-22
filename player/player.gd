@@ -18,6 +18,7 @@ var direction := 0.0
 var dead := false
 var extra_magnet := 0.0
 var extra_start := 0
+var air_jump := false
 var _jump := JUMP_VELOCITY
 var _air := AIR_CONTROL
 var _coyote_time := COYOTE_TIME
@@ -63,7 +64,9 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		return
 	velocity.x = clampf(direction, -1, 1) * SPEED * (1.0 if _grounded else _air)
-	if _buffer > 0 and _grace > 0:
+	if _buffer > 0 and (_grace > 0 or air_jump):
+		if _grace <= 0:
+			air_jump = false
 		velocity.y = _jump
 		_buffer = 0
 		_grace = 0

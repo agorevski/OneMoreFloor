@@ -1,5 +1,8 @@
 extends AnimatableBody2D
 
+const Atlas := preload("res://core/scenery/atlas.gd")
+const LEDGES := preload("res://core/scenery/ledges.png")
+
 const EDGE := 20.0
 const CRACK_TIME := 1.2
 const RESET_TIME := 2.0
@@ -140,7 +143,27 @@ func _draw() -> void:
 		_draw_coin()
 
 
+func _skin_index() -> int:
+	var floor_node := get_parent()
+	if floor_node and "config" in floor_node and floor_node.config is Dictionary:
+		return Atlas.slot(floor_node.config.get("theme", ""))
+	return -1
+
+
 func _draw_island(p: Rect2) -> void:
+	var skin := _skin_index()
+	if skin >= 0:
+		# Crop rather than stretch the texels when a crumbling edge falls away.
+		draw_rect(p.grow(1), INK)
+		var start := p.position.x + width / 2.0
+		var x := 0.0
+		while x < p.size.x:
+			var size := Vector2(minf(LEDGES.get_width() - start, p.size.x - x), 20)
+			draw_texture_rect_region(LEDGES, Rect2(p.position + Vector2(x, 0), size),
+					Rect2(Vector2(start, skin * 20), size))
+			x += size.x
+			start = 0
+		return
 	# Vary the masonry by spawn point, never by animation frame or world RNG.
 	var seed_offset := absi(int(origin.x * 3 + origin.y / 5))
 	var span := int(p.size.x)

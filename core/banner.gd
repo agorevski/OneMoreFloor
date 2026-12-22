@@ -22,6 +22,16 @@ func _draw() -> void:
 	draw_rect(Rect2(107, 43, 10, 10), Color("e88234"))
 	draw_rect(Rect2(109, 41, 6, 12), GOLD)
 	draw_string(face, Vector2(123, 53), str(game.coins), 0, -1, 13, GOLD)
-	draw_string(face, Vector2(184, 53), "x%d%s" % [game.score.combo, "   SHIELD" if game.progress.shield else ""], 0, -1, 13, MINT)
+	var power: String = game.relic if game.relic != "Aegis" or game.aegis else ""
+	draw_string(face, Vector2(173, 53), "x%d  %s" % [game.score.combo, power], 0, -1, 12, MINT)
+	if game.progress.shield:
+		draw_rect(Rect2(274, 42, 10, 9), MINT)
+		draw_rect(Rect2(276, 51, 6, 3), MINT)
+	var hint: String = game.encounter.hint
+	if hint.is_empty():
+		hint = "Tap to jump, swipe to steer" if game.current_floor == 1 else "Climb to the gate"
+	var caption := "%s  /  %s" % [str(config.id).capitalize(), hint]
+	draw_rect(Rect2(10, 69, 340, 24), ink)
+	draw_string(face, Vector2(15, 86), caption, HORIZONTAL_ALIGNMENT_CENTER, 330, 13, GOLD)
 	for x in [319, 330]:
 		draw_rect(Rect2(x, 26, 6, 18), PAPER)

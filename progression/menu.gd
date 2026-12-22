@@ -131,7 +131,7 @@ func _records() -> void:
 	_label("THEMES • reach floor to unlock", 16)
 	var names := PackedStringArray()
 	for i in Progress.Difficulty.THEMES.size():
-		names.append(Progress.Difficulty.THEMES[i] if progress.theme_unlocked(i) else "Locked: %d" % (1 + i * 10))
+		names.append(Progress.Difficulty.THEMES[i] if progress.theme_unlocked(i) else "Locked: %d" % (1 + i * Progress.Difficulty.FLOORS_PER_THEME))
 	for i in range(0, names.size(), 2):
 		_label(names[i] + "   /   " + names[i + 1])
 

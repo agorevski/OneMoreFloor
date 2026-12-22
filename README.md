@@ -1,6 +1,16 @@
 # One More Floor
 
-An offline, portrait arcade platformer built with Godot 4 and GDScript. Climb an endless tower with 37 handcrafted floor layouts, ten themes and six playable heroes.
+An offline, portrait arcade platformer built with Godot 4 and GDScript. Climb an endless tower with 61 handcrafted floor layouts, ten environments and six playable heroes.
+
+## The first five rooms
+
+1. Reach the glowing gate to enter the next room.
+2. Jump across moving ledges before rising lava catches you. The clock starts when you move away from the entrance.
+3. Touch both blue runes to open the gate. Avoid the spikes.
+4. Dodge fireballs by leaving the marked lane or jumping over the shot.
+5. Break the Warden's three red cores to unlock the gate. Missed cores and runes reappear beside the locked gate.
+
+Every three clears, choose a relic for the next three rooms. Feather grants one extra midair jump per room, Aegis absorbs one hit or fall, and Lodestone attracts coins and doubles their score, not their currency value. The next choice replaces the old relic. Death and restart clear relics; reviving continues the run.
 
 ## Getting started
 
@@ -35,7 +45,7 @@ Each run rolls a new tower seed. The tuning scene uses seed 1. Run `godot --head
 
 ## Difficulty and scoring
 
-The HUD names the theme and marks each tenth floor as a boss. Earn 10 points per coin, 25 per near miss and 100 per gate (300 for a boss). The optional gold diamond to the right of the gate gives three coins and 50 points. Collect all five regular coins for a perfect floor (+50) and increase the next floor's multiplier by one, up to ×5. Missing a regular coin resets the multiplier after the gate. Multipliers affect points only. Restarting clears the run's score and coin counter, not your bank.
+The HUD shows the room objective and marks each fifth floor as a boss. Earn 10 points per coin, 25 per near miss and 100 per gate (300 for a boss). The optional gold diamond to the right of the gate gives three coins and 50 points. Collect all five regular coins for a perfect floor (+50) and increase the next floor's multiplier by one, up to ×5. Missing a regular coin resets the multiplier after the gate. Multipliers affect points only. Restarting clears the run's score and coin counter, not your bank.
 
 ## Progression
 
@@ -43,4 +53,4 @@ Four climbers start unlocked. Rookie buffers jumps longer, Ninja steers faster, 
 
 Tap the pause icon to choose your next hero, upgrade abilities, view records and daily goals or change accessibility settings. See [economy tuning](ECONOMY.md).
 
-The ten tower themes change every ten floors. Offline mock ads are labeled simulations, not a live advertising service. Complete a mock ad after a run to claim a reward or skip it and play normally.
+The environment changes every three floors and cycles after floor 30 without resetting difficulty. Offline mock ads are labeled simulations, not a live advertising service. Complete a mock ad after a run to claim a reward or skip it and play normally.
